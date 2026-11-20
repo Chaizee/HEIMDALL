@@ -1,0 +1,37 @@
+source,original_class_id,original_name,objects
+gazprom_radiographs,0,Пора,30349
+gazprom_radiographs,1,Включение,7368
+gazprom_radiographs,10,Утяжина,119
+gazprom_radiographs,11,Несплавление,217
+gazprom_radiographs,12,Непровар корня,148
+gazprom_radiographs,2,Подрез,491
+gazprom_radiographs,3,Прожог,1
+gazprom_radiographs,4,Трещина,1
+gazprom_radiographs,6,Эталон 1,3273
+gazprom_radiographs,7,Эталон 2,2829
+gazprom_radiographs,8,Эталон 3,5
+kaggle_weld_segmentation,0,UNKNOWN,1089
+kaggle_weld_segmentation,1,UNKNOWN,1896
+kaggle_weld_segmentation,2,UNKNOWN,1598
+roboflow_danila-wjnju_x-ray-weld-defect_v1,0,defect,304
+roboflow_danila-wjnju_x-ray-weld-defect_v1,1,no-defect,130
+roboflow_project-cmzhb_segmentation-dhvhg_v1,0,segmentation,60
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,0,LOP - Under fill,114
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,1,Porosity,126
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,2,Tig Inclusion,18
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,3,crack,16
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,4,lack of penetration,54
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,5,lact of penetration,3
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,6,slag,293
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,7,spatter,508
+roboflow_research-yvvrv_x-ray-weld-inspection_v1,8,undercut,4
+roboflow_rt-demo_x-ray-rg_v2,0,good welding,682
+roboflow_rt-demo_x-ray-rg_v2,1,welding-defects,1270
+roboflow_tfg-qewpg_weld-rx-1_v5,0,cluster,27
+roboflow_tfg-qewpg_weld-rx-1_v5,1,ff,135
+roboflow_tfg-qewpg_weld-rx-1_v5,2,fisura,305
+roboflow_tfg-qewpg_weld-rx-1_v5,3,poro,700
+roboflow_tfg-qewpg_weld-rx-1_v5,4,undercut,41
+roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1,0,defect,312
+roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1,1,no-defect,127
+roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1,2,weld defects,308

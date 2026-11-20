@@ -1,0 +1,166 @@
+schema_version: "heimdall.profile.v1"
+profile_id: "refinery_default_v1"
+name: "Профиль предприятия (НПЗ Базовый)"
+description: "Стандартный профиль оценки для технологических трубопроводов и сосудов НПЗ (ГОСТ 32569-2013, ГОСТ Р ИСО 5817-2021, ГОСТ 23055-78, ГОСТ Р 55724-2013)"
+updated_by: "Администратор НК"
+
+triage:
+  borderline_margin_ratio: 0.20
+  critical_low_confidence: 0.25
+  critical_high_confidence: 0.75
+  standard_low_confidence: 0.35
+  standard_high_confidence: 0.80
+
+vik:
+  standard: "ГОСТ Р ИСО 5817-2021 / РД 03-606-03"
+  default_quality_level: "B"
+  require_manual_depth_for_2d: true
+  rules_by_level:
+    B:
+      zero_tolerance_codes: ["100", "1001", "1004", "510", "506", "2024", "601", "602"]
+      undercut_501:
+        depth_ratio_t: 0.05
+        depth_max_mm: 0.5
+      excess_weld_502:
+        base_mm: 1.0
+        width_ratio_b: 0.10
+        max_mm: 5.0
+      misalignment_507:
+        # Исправлено относительно опечатки в ТЗ_ВИК.md (стыковые швы, t > 3 мм по ГОСТ Р ИСО 5817-2021)
+        thin_sheet_threshold_mm: 3.0
+        thin_base_mm: 0.2
+        thin_ratio_t: 0.10
+        ratio_t: 0.10
+        max_mm: 3.0
+      crater_2024:
+        allowed: false
+        depth_ratio_t: 0.0
+    C:
+      zero_tolerance_codes: ["100", "1001", "1004", "510"]
+      undercut_501:
+        depth_ratio_t: 0.10
+        depth_max_mm: 0.5
+      excess_weld_502:
+        base_mm: 1.0
+        width_ratio_b: 0.15
+        max_mm: 7.0
+      misalignment_507:
+        thin_sheet_threshold_mm: 3.0
+        thin_base_mm: 0.2
+        thin_ratio_t: 0.15
+        ratio_t: 0.15
+        max_mm: 4.0
+      crater_2024:
+        allowed: true
+        depth_ratio_t: 0.10
+    D:
+      zero_tolerance_codes: ["100", "1001", "1004", "510"]
+      undercut_501:
+        depth_ratio_t: 0.20
+        depth_max_mm: 1.0
+      excess_weld_502:
+        base_mm: 1.0
+        width_ratio_b: 0.25
+        max_mm: 7.0
+      misalignment_507:
+        thin_sheet_threshold_mm: 3.0
+        thin_base_mm: 0.2
+        thin_ratio_t: 0.25
+        ratio_t: 0.25
+        max_mm: 5.0
+      crater_2024:
+        allowed: true
+        depth_ratio_t: 0.10
+
+rk:
+  standard: "ГОСТ 23055-78 / ГОСТ 32569-2013 / ГОСТ ISO 17636-2-2017"
+  qa_gate:
+    target_class: "Class_B"
+    snr_normalized_min: 70.0
+    snr_raw_fallback_min: 35.0
+    require_engineer_confirmation_when_srb_missing: true
+  evaluation_window_mm: 100.0
+  default_quality_class: 3
+  chain_distance_factor_d: 3.0
+  # Пороговые нормы по классам ГОСТ 23055-78 и ГОСТ Р ИСО 5817-2021 (для привязки к толщине стенки s)
+  classes:
+    1:
+      zero_tolerance_codes: ["100", "1001", "401", "402", "4021", "510"]
+      max_pore_diameter_ratio_s: 0.10
+      max_pore_diameter_abs_mm: 1.0
+      max_area_pct_100mm: 1.5
+      max_inclusion_length_mm: 1.5
+    2:
+      zero_tolerance_codes: ["100", "1001", "401", "402", "4021", "510"]
+      max_pore_diameter_ratio_s: 0.15
+      max_pore_diameter_abs_mm: 1.5
+      max_area_pct_100mm: 2.5
+      max_inclusion_length_mm: 3.0
+    3:
+      zero_tolerance_codes: ["100", "1001", "401", "402", "4021", "510"]
+      max_pore_diameter_ratio_s: 0.20
+      max_pore_diameter_abs_mm: 2.0
+      max_area_pct_100mm: 4.0
+      max_inclusion_length_mm: 6.0
+    4:
+      zero_tolerance_codes: ["100", "1001", "510"]
+      lop_allowed_max_ratio_s: 0.10
+      max_pore_diameter_ratio_s: 0.25
+      max_pore_diameter_abs_mm: 3.0
+      max_area_pct_100mm: 6.0
+      max_inclusion_length_mm: 12.0
+    5:
+      zero_tolerance_codes: ["100", "1001", "510"]
+      lop_allowed_max_ratio_s: 0.10
+      max_pore_diameter_ratio_s: 0.30
+      max_pore_diameter_abs_mm: 3.5
+      max_area_pct_100mm: 8.0
+      max_inclusion_length_mm: 18.0
+    6:
+      zero_tolerance_codes: ["100", "1001", "510"]
+      lop_allowed_max_ratio_s: 0.10
+      max_pore_diameter_ratio_s: 0.35
+      max_pore_diameter_abs_mm: 4.0
+      max_area_pct_100mm: 12.0
+      max_inclusion_length_mm: 25.0
+    7:
+      zero_tolerance_codes: ["100", "1001", "510"]
+      lop_allowed_max_ratio_s: 0.10
+      max_pore_diameter_ratio_s: 0.40
+      max_pore_diameter_abs_mm: 4.5
+      max_area_pct_100mm: 16.0
+      max_inclusion_length_mm: 35.0
+
+uzk:
+  standard: "ГОСТ Р 55724-2013 / ГОСТ 32569-2013"
+  default_pipeline_category: "Category_I"
+  drop_db_sizing: 6.0
+  categories:
+    Category_I:
+      zero_tolerance_codes: ["100", "1001", "401", "4021"]
+      max_dac_exceed_db: 0.0
+      max_slag_length_mm: 10.0
+      max_equivalent_area_sq_mm_by_thickness:
+        - {t_max_mm: 10.0, s_eq_mm2: 1.6}
+        - {t_max_mm: 20.0, s_eq_mm2: 2.5}
+        - {t_max_mm: 40.0, s_eq_mm2: 3.5}
+        - {t_max_mm: 999.0, s_eq_mm2: 5.0}
+    Category_II:
+      zero_tolerance_codes: ["100", "1001", "401", "4021"]
+      max_dac_exceed_db: 0.0
+      max_slag_length_mm: 15.0
+      max_equivalent_area_sq_mm_by_thickness:
+        - {t_max_mm: 10.0, s_eq_mm2: 2.0}
+        - {t_max_mm: 20.0, s_eq_mm2: 3.2}
+        - {t_max_mm: 40.0, s_eq_mm2: 5.0}
+        - {t_max_mm: 999.0, s_eq_mm2: 7.0}
+    Category_III:
+      zero_tolerance_codes: ["100", "1001"]
+      max_dac_exceed_db: 0.0
+      max_slag_length_mm: 15.0
+      max_lof_length_mm: 20.0
+      max_equivalent_area_sq_mm_by_thickness:
+        - {t_max_mm: 10.0, s_eq_mm2: 2.5}
+        - {t_max_mm: 20.0, s_eq_mm2: 4.0}
+        - {t_max_mm: 40.0, s_eq_mm2: 6.0}
+        - {t_max_mm: 999.0, s_eq_mm2: 8.5}

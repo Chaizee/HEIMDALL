@@ -1,0 +1,244 @@
+schema_version: "heimdall.taxonomy.v1"
+description: "Иерархическая таксономия дефектов сварки по ГОСТ Р ИСО 6520-1-2012 с маппингом источников Приоритета 1"
+
+roles:
+  - defect
+  - quality_reference
+  - normal_region
+  - artifact_ignore
+  - generic_defect
+  - mixed_defect
+  - unresolved
+
+superclasses:
+  planar_critical:
+    display_name_ru: "Критические плоскостные дефекты"
+    zero_tolerance_default: true
+  volumetric_pore:
+    display_name_ru: "Объёмные газовые полости и поры"
+    zero_tolerance_default: false
+  inclusion:
+    display_name_ru: "Твёрдые включения (шлак / вольфрам)"
+    zero_tolerance_default: false
+  surface_geometry:
+    display_name_ru: "Поверхностные геометрические отклонения"
+    zero_tolerance_default: false
+  generic_defect:
+    display_name_ru: "Неспецифицированный дефект (только претрейн)"
+    zero_tolerance_default: false
+
+canonical_categories:
+  crack:
+    role: defect
+    superclass: planar_critical
+    gost_code: "100"
+    aliases_gost: ["100", "1001"]
+    display_name_ru: "Трещина"
+    methods: ["VIK", "RK", "UZK"]
+  crater_crack:
+    role: defect
+    superclass: planar_critical
+    gost_code: "1004"
+    aliases_gost: ["1004"]
+    display_name_ru: "Кратерная трещина"
+    methods: ["VIK"]
+  lack_of_fusion:
+    role: defect
+    superclass: planar_critical
+    gost_code: "401"
+    aliases_gost: ["401"]
+    display_name_ru: "Несплавление"
+    methods: ["RK", "UZK"]
+  root_lack_of_penetration:
+    role: defect
+    superclass: planar_critical
+    gost_code: "4021"
+    aliases_gost: ["4021"]
+    display_name_ru: "Непровар в корне шва"
+    methods: ["RK", "UZK"]
+  lack_of_penetration:
+    role: defect
+    superclass: planar_critical
+    gost_code: "402"
+    aliases_gost: ["402"]
+    display_name_ru: "Непровар"
+    methods: ["RK", "UZK"]
+  gas_pore:
+    role: defect
+    superclass: volumetric_pore
+    gost_code: "2011"
+    aliases_gost: ["2011"]
+    display_name_ru: "Газовая пора"
+    methods: ["VIK", "RK", "UZK"]
+  porosity:
+    role: defect
+    superclass: volumetric_pore
+    gost_code: "2013"
+    aliases_gost: ["2013", "2014"]
+    display_name_ru: "Скопление / цепочка пор"
+    methods: ["RK", "UZK"]
+  elongated_cavity:
+    role: defect
+    superclass: volumetric_pore
+    gost_code: "2015"
+    aliases_gost: ["2015", "2016"]
+    display_name_ru: "Удлинённая полость / свищ"
+    methods: ["RK"]
+  crater:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "2024"
+    aliases_gost: ["2024"]
+    display_name_ru: "Кратер"
+    methods: ["VIK"]
+  slag_inclusion:
+    role: defect
+    superclass: inclusion
+    gost_code: "3012"
+    aliases_gost: ["301", "3011", "3012"]
+    display_name_ru: "Шлаковое включение"
+    methods: ["RK", "UZK"]
+  tungsten_inclusion:
+    role: defect
+    superclass: inclusion
+    gost_code: "302"
+    aliases_gost: ["302"]
+    display_name_ru: "Вольфрамовое включение"
+    methods: ["RK"]
+  undercut:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "5011"
+    aliases_gost: ["501", "5011", "5012"]
+    display_name_ru: "Подрез"
+    methods: ["VIK", "RK"]
+  excess_weld:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "502"
+    aliases_gost: ["502"]
+    display_name_ru: "Превышение выпуклости"
+    methods: ["VIK"]
+  overlap:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "506"
+    aliases_gost: ["506"]
+    display_name_ru: "Наплыв"
+    methods: ["VIK"]
+  misalignment:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "507"
+    aliases_gost: ["507"]
+    display_name_ru: "Линейное смещение кромок"
+    methods: ["VIK"]
+  burn_through:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "510"
+    aliases_gost: ["510"]
+    display_name_ru: "Прожог"
+    methods: ["VIK", "RK"]
+  spatter:
+    role: defect
+    superclass: surface_geometry
+    gost_code: "602"
+    aliases_gost: ["601", "602"]
+    display_name_ru: "Брызги / прижоги дуги"
+    methods: ["VIK"]
+
+  # Неспецифицированные и составные категории из открытых датасетов
+  inclusion_unspecified:
+    role: defect
+    superclass: inclusion
+    gost_code: null
+    display_name_ru: "Включение (требует уточнения)"
+    requires_hitl_disambiguation: true
+  shrinkage_unspecified:
+    role: defect
+    superclass: volumetric_pore
+    gost_code: null
+    display_name_ru: "Утяжина (без уточнения)"
+    requires_hitl_disambiguation: true
+  tig_inclusion_unspecified:
+    role: defect
+    superclass: inclusion
+    gost_code: null
+    display_name_ru: "TIG-включение (требует проверки на W)"
+    requires_hitl_disambiguation: true
+  lop_or_underfill:
+    role: mixed_defect
+    superclass: planar_critical
+    gost_code: null
+    display_name_ru: "Непровар / незаполнение (составная метка)"
+    requires_hitl_disambiguation: true
+  defect_unspecified:
+    role: generic_defect
+    superclass: generic_defect
+    gost_code: null
+    display_name_ru: "Общий дефект (без класса)"
+    pretrain_only: true
+
+  # Служебные и неразрешённые категории
+  iqi_1:
+    role: quality_reference
+    superclass: null
+    gost_code: null
+    display_name_ru: "Эталон чувствительности № 1"
+  iqi_2:
+    role: quality_reference
+    superclass: null
+    gost_code: null
+    display_name_ru: "Эталон чувствительности № 2"
+  iqi_3:
+    role: quality_reference
+    superclass: null
+    gost_code: null
+    display_name_ru: "Эталон чувствительности № 3"
+  normal_region:
+    role: normal_region
+    superclass: null
+    gost_code: null
+    display_name_ru: "Участок нормы"
+  lead_marker:
+    role: artifact_ignore
+    superclass: null
+    gost_code: null
+    display_name_ru: "Свинцовая маркировка"
+  kaggle_weld_segmentation__class_0:
+    role: unresolved
+    superclass: null
+    gost_code: null
+    display_name_ru: "Неподтверждённый класс Kaggle 0"
+  kaggle_weld_segmentation__class_1:
+    role: unresolved
+    superclass: null
+    gost_code: null
+    display_name_ru: "Неподтверждённый класс Kaggle 1"
+  kaggle_weld_segmentation__class_2:
+    role: unresolved
+    superclass: null
+    gost_code: null
+    display_name_ru: "Неподтверждённый класс Kaggle 2"
+  ff_unspecified:
+    role: unresolved
+    superclass: null
+    gost_code: null
+    display_name_ru: "Неустановленная метка ff"
+  cluster_unspecified:
+    role: unresolved
+    superclass: null
+    gost_code: null
+    display_name_ru: "Неуточнённое скопление"
+
+source_reliability_priority:
+  - gazprom_radiographs
+  - roboflow_research-yvvrv_x-ray-weld-inspection_v1
+  - roboflow_tfg-qewpg_weld-rx-1_v5
+  - roboflow_rt-demo_x-ray-rg_v2
+  - roboflow_danila-wjnju_x-ray-weld-defect_v1
+  - roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1
+  - roboflow_project-cmzhb_segmentation-dhvhg_v1
+  - kaggle_weld_segmentation
+  - mendeley_waam

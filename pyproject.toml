@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heimdall"
+version = "0.1.0"
+description = "HEIMDALL — автономная СППР неразрушающего контроля сварных соединений (ВИК, РК, УЗК)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6,<3.0",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dsp = [
+    "scipy>=1.12",
+    "PyWavelets>=1.5",
+    "h5py>=3.10",
+]
+vision = [
+    "opencv-python-headless>=4.9",
+    "pydicom>=2.4",
+    "onnxruntime>=1.17",
+]
+backend = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.29",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+all = [
+    "heimdall[dsp,vision,backend,dev]",
+]
+
+[tool.setuptools.packages.find]
+where = ["packages", ".", "modules"]
+include = [
+    "heimdall_core*",
+    "data_pipeline*",
+    "vik*",
+    "rk*",
+    "uzk*",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["packages", ".", "modules"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

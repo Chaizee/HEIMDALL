@@ -1,0 +1,247 @@
+{
+  "images": 31529,
+  "annotations": 54921,
+  "unique_pixel_images": 31001,
+  "duplicate_extra_images": 528,
+  "duplicate_groups": 394,
+  "cross_source_duplicate_groups": 0,
+  "issues": 0,
+  "sources": {
+    "gazprom_radiographs": {
+      "images": 26796,
+      "annotations": 44801,
+      "empty_labels": 9489,
+      "missing_labels": 218
+    },
+    "kaggle_weld_segmentation": {
+      "images": 1619,
+      "annotations": 4583
+    },
+    "mendeley_waam": {
+      "missing_labels": 18,
+      "images": 18,
+      "annotations": 0
+    },
+    "roboflow_danila-wjnju_x-ray-weld-defect_v1": {
+      "images": 416,
+      "annotations": 434
+    },
+    "roboflow_project-cmzhb_segmentation-dhvhg_v1": {
+      "images": 60,
+      "annotations": 60
+    },
+    "roboflow_research-yvvrv_x-ray-weld-inspection_v1": {
+      "images": 179,
+      "annotations": 1136,
+      "empty_labels": 12
+    },
+    "roboflow_rt-demo_x-ray-rg_v2": {
+      "images": 1656,
+      "annotations": 1952,
+      "empty_labels": 3
+    },
+    "roboflow_tfg-qewpg_weld-rx-1_v5": {
+      "empty_labels": 156,
+      "images": 364,
+      "annotations": 1208
+    },
+    "roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1": {
+      "images": 421,
+      "annotations": 747
+    }
+  },
+  "categories": [
+    {
+      "id": 1,
+      "name": "gas_pore",
+      "role": "defect",
+      "objects": 31049,
+      "images": 12408,
+      "unique_pixel_images": 12366
+    },
+    {
+      "id": 2,
+      "name": "iqi_2",
+      "role": "quality_reference",
+      "objects": 2829,
+      "images": 2829,
+      "unique_pixel_images": 2817
+    },
+    {
+      "id": 3,
+      "name": "iqi_1",
+      "role": "quality_reference",
+      "objects": 3273,
+      "images": 3273,
+      "unique_pixel_images": 3254
+    },
+    {
+      "id": 4,
+      "name": "lack_of_fusion",
+      "role": "defect",
+      "objects": 217,
+      "images": 173,
+      "unique_pixel_images": 173
+    },
+    {
+      "id": 5,
+      "name": "root_lack_of_penetration",
+      "role": "defect",
+      "objects": 148,
+      "images": 130,
+      "unique_pixel_images": 130
+    },
+    {
+      "id": 6,
+      "name": "inclusion_unspecified",
+      "role": "defect",
+      "objects": 7368,
+      "images": 3924,
+      "unique_pixel_images": 3915
+    },
+    {
+      "id": 7,
+      "name": "undercut",
+      "role": "defect",
+      "objects": 536,
+      "images": 399,
+      "unique_pixel_images": 397
+    },
+    {
+      "id": 8,
+      "name": "iqi_3",
+      "role": "quality_reference",
+      "objects": 5,
+      "images": 5,
+      "unique_pixel_images": 3
+    },
+    {
+      "id": 9,
+      "name": "shrinkage_unspecified",
+      "role": "defect",
+      "objects": 119,
+      "images": 110,
+      "unique_pixel_images": 110
+    },
+    {
+      "id": 10,
+      "name": "burn_through",
+      "role": "defect",
+      "objects": 1,
+      "images": 1,
+      "unique_pixel_images": 1
+    },
+    {
+      "id": 11,
+      "name": "crack",
+      "role": "defect",
+      "objects": 322,
+      "images": 95,
+      "unique_pixel_images": 95
+    },
+    {
+      "id": 12,
+      "name": "kaggle_weld_segmentation__class_2",
+      "role": "unresolved",
+      "objects": 1598,
+      "images": 776,
+      "unique_pixel_images": 774
+    },
+    {
+      "id": 13,
+      "name": "kaggle_weld_segmentation__class_1",
+      "role": "unresolved",
+      "objects": 1896,
+      "images": 1019,
+      "unique_pixel_images": 1018
+    },
+    {
+      "id": 14,
+      "name": "kaggle_weld_segmentation__class_0",
+      "role": "unresolved",
+      "objects": 1089,
+      "images": 785,
+      "unique_pixel_images": 783
+    },
+    {
+      "id": 15,
+      "name": "defect_unspecified",
+      "role": "generic_defect",
+      "objects": 2254,
+      "images": 1785,
+      "unique_pixel_images": 1630
+    },
+    {
+      "id": 16,
+      "name": "normal_region",
+      "role": "normal_region",
+      "objects": 939,
+      "images": 784,
+      "unique_pixel_images": 713
+    },
+    {
+      "id": 17,
+      "name": "lop_or_underfill",
+      "role": "mixed_defect",
+      "objects": 114,
+      "images": 51,
+      "unique_pixel_images": 51
+    },
+    {
+      "id": 18,
+      "name": "spatter",
+      "role": "defect",
+      "objects": 508,
+      "images": 104,
+      "unique_pixel_images": 104
+    },
+    {
+      "id": 19,
+      "name": "porosity",
+      "role": "defect",
+      "objects": 126,
+      "images": 25,
+      "unique_pixel_images": 25
+    },
+    {
+      "id": 20,
+      "name": "slag_inclusion",
+      "role": "defect",
+      "objects": 293,
+      "images": 66,
+      "unique_pixel_images": 66
+    },
+    {
+      "id": 21,
+      "name": "lack_of_penetration",
+      "role": "defect",
+      "objects": 57,
+      "images": 33,
+      "unique_pixel_images": 33
+    },
+    {
+      "id": 22,
+      "name": "tig_inclusion_unspecified",
+      "role": "defect",
+      "objects": 18,
+      "images": 7,
+      "unique_pixel_images": 7
+    },
+    {
+      "id": 23,
+      "name": "ff_unspecified",
+      "role": "unresolved",
+      "objects": 135,
+      "images": 79,
+      "unique_pixel_images": 79
+    },
+    {
+      "id": 24,
+      "name": "cluster_unspecified",
+      "role": "unresolved",
+      "objects": 27,
+      "images": 13,
+      "unique_pixel_images": 13
+    }
+  ]
+}

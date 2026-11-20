@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local runtime & DB
+*.db
+*.db-wal
+*.db-shm
+outputs/
+runs/
+
+# Datasets & large weights
+data/raw/
+data/interim/
+data/processed/
+*.onnx
+*.pt
+*.pth
+*.nde
+*.dcm

@@ -1,0 +1,254 @@
+[
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 0,
+    "original_name": "Пора",
+    "canonical": "gas_pore",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 7,
+    "original_name": "Эталон 2",
+    "canonical": "iqi_2",
+    "role": "quality_reference"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 6,
+    "original_name": "Эталон 1",
+    "canonical": "iqi_1",
+    "role": "quality_reference"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 11,
+    "original_name": "Несплавление",
+    "canonical": "lack_of_fusion",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 12,
+    "original_name": "Непровар корня",
+    "canonical": "root_lack_of_penetration",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 1,
+    "original_name": "Включение",
+    "canonical": "inclusion_unspecified",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 2,
+    "original_name": "Подрез",
+    "canonical": "undercut",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 8,
+    "original_name": "Эталон 3",
+    "canonical": "iqi_3",
+    "role": "quality_reference"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 10,
+    "original_name": "Утяжина",
+    "canonical": "shrinkage_unspecified",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 3,
+    "original_name": "Прожог",
+    "canonical": "burn_through",
+    "role": "defect"
+  },
+  {
+    "source": "gazprom_radiographs",
+    "original_id": 4,
+    "original_name": "Трещина",
+    "canonical": "crack",
+    "role": "defect"
+  },
+  {
+    "source": "kaggle_weld_segmentation",
+    "original_id": 2,
+    "original_name": null,
+    "canonical": "kaggle_weld_segmentation__class_2",
+    "role": "unresolved"
+  },
+  {
+    "source": "kaggle_weld_segmentation",
+    "original_id": 1,
+    "original_name": null,
+    "canonical": "kaggle_weld_segmentation__class_1",
+    "role": "unresolved"
+  },
+  {
+    "source": "kaggle_weld_segmentation",
+    "original_id": 0,
+    "original_name": null,
+    "canonical": "kaggle_weld_segmentation__class_0",
+    "role": "unresolved"
+  },
+  {
+    "source": "roboflow_danila-wjnju_x-ray-weld-defect_v1",
+    "original_id": 0,
+    "original_name": "defect",
+    "canonical": "defect_unspecified",
+    "role": "generic_defect"
+  },
+  {
+    "source": "roboflow_danila-wjnju_x-ray-weld-defect_v1",
+    "original_id": 1,
+    "original_name": "no-defect",
+    "canonical": "normal_region",
+    "role": "normal_region"
+  },
+  {
+    "source": "roboflow_project-cmzhb_segmentation-dhvhg_v1",
+    "original_id": 0,
+    "original_name": "segmentation",
+    "canonical": "defect_unspecified",
+    "role": "generic_defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 0,
+    "original_name": "LOP - Under fill",
+    "canonical": "lop_or_underfill",
+    "role": "mixed_defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 7,
+    "original_name": "spatter",
+    "canonical": "spatter",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 1,
+    "original_name": "Porosity",
+    "canonical": "porosity",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 6,
+    "original_name": "slag",
+    "canonical": "slag_inclusion",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 4,
+    "original_name": "lack of penetration",
+    "canonical": "lack_of_penetration",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 3,
+    "original_name": "crack",
+    "canonical": "crack",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 8,
+    "original_name": "undercut",
+    "canonical": "undercut",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 2,
+    "original_name": "Tig Inclusion",
+    "canonical": "tig_inclusion_unspecified",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_research-yvvrv_x-ray-weld-inspection_v1",
+    "original_id": 5,
+    "original_name": "lact of penetration",
+    "canonical": "lack_of_penetration",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_rt-demo_x-ray-rg_v2",
+    "original_id": 0,
+    "original_name": "good welding",
+    "canonical": "normal_region",
+    "role": "normal_region"
+  },
+  {
+    "source": "roboflow_rt-demo_x-ray-rg_v2",
+    "original_id": 1,
+    "original_name": "welding-defects",
+    "canonical": "defect_unspecified",
+    "role": "generic_defect"
+  },
+  {
+    "source": "roboflow_tfg-qewpg_weld-rx-1_v5",
+    "original_id": 1,
+    "original_name": "ff",
+    "canonical": "ff_unspecified",
+    "role": "unresolved"
+  },
+  {
+    "source": "roboflow_tfg-qewpg_weld-rx-1_v5",
+    "original_id": 3,
+    "original_name": "poro",
+    "canonical": "gas_pore",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_tfg-qewpg_weld-rx-1_v5",
+    "original_id": 2,
+    "original_name": "fisura",
+    "canonical": "crack",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_tfg-qewpg_weld-rx-1_v5",
+    "original_id": 0,
+    "original_name": "cluster",
+    "canonical": "cluster_unspecified",
+    "role": "unresolved"
+  },
+  {
+    "source": "roboflow_tfg-qewpg_weld-rx-1_v5",
+    "original_id": 4,
+    "original_name": "undercut",
+    "canonical": "undercut",
+    "role": "defect"
+  },
+  {
+    "source": "roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1",
+    "original_id": 0,
+    "original_name": "defect",
+    "canonical": "defect_unspecified",
+    "role": "generic_defect"
+  },
+  {
+    "source": "roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1",
+    "original_id": 2,
+    "original_name": "weld defects",
+    "canonical": "defect_unspecified",
+    "role": "generic_defect"
+  },
+  {
+    "source": "roboflow_welding-tnfp4_x-ray-weld-defect-vrait_v1",
+    "original_id": 1,
+    "original_name": "no-defect",
+    "canonical": "normal_region",
+    "role": "normal_region"
+  }
+]
