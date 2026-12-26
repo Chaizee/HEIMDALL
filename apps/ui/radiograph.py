@@ -19,7 +19,21 @@ from modules.rk.src.preprocessor import load_radiograph, normalize_to_three_wind
 MAX_UPLOAD = 32 * 1024 * 1024
 MAX_PIXELS = 12_000_000
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".dcm", ".diconde"}
-FIXTURE = Path(__file__).with_name("static") / "assets" / "demo-radiograph.png"
+ASSETS_DIR = Path(__file__).with_name("static") / "assets"
+FIXTURE = ASSETS_DIR / "demo-radiograph.png"
+EXTRA_DEMO_ISSUES: dict[str, list[dict[str, object]]] = {
+    "mock-crack-plate.png": [
+        {
+            "id": "crack",
+            "kind": "crack",
+            "decision": "pending",
+            "length": 48.2,
+            "width": 0.9,
+            "box": [0.020, 0.700, 0.940, 0.072],
+            "comment": "",
+        },
+    ],
+}
 
 
 def analyze_upload(
@@ -51,8 +65,17 @@ def analyze_upload(
         asset.array = pixels[:, :, 0] if pixels.shape[2] == 1 else pixels
         pixels = asset.array
 
-    demo_fixture = demo_enabled and np.array_equal(pixels, load_radiograph(FIXTURE).array)
-    engine = RKEngine(detector=DemoRKDetector() if demo_fixture else None)
+    matched_extra: str | None = None
+    demo_primary = False
+    if demo_enabled:
+        demo_primary = np.array_equal(pixels, load_radiograph(FIXTURE).array)
+        if not demo_primary:
+            for asset_name in EXTRA_DEMO_ISSUES:
+                if np.array_equal(pixels, load_radiograph(ASSETS_DIR / asset_name).array):
+                    matched_extra = asset_name
+                    break
+    demo_fixture = demo_primary or matched_extra is not None
+    engine = RKEngine(detector=DemoRKDetector() if demo_primary else None)
     identifier = uuid4().hex
     result = engine.analyze_asset(
         asset, filename, context, load_enterprise_profile(), identifier, demonstration=demo_fixture,
@@ -70,18 +93,21 @@ def analyze_upload(
     (storage / (identifier + ".png")).write_bytes(buffer.getvalue())
 
     height, width = pixels.shape[:2]
-    issues = []
-    for detection in result.detections if demo_fixture else []:
-        x0, y0, x1, y1 = detection.geometry_canvas.bbox_px
-        issues.append({
-            "id": detection.defect_id,
-            "kind": detection.defect_id,
-            "decision": "pending" if detection.defect_id == "fusion" else "confirmed",
-            "length": detection.metrics_mm.length_mm,
-            "width": detection.metrics_mm.width_mm,
-            "box": [x0 / width, y0 / height, (x1 - x0) / width, (y1 - y0) / height],
-            "comment": "",
-        })
+    issues: list[dict[str, object]] = []
+    if matched_extra is not None:
+        issues = [dict(item) for item in EXTRA_DEMO_ISSUES[matched_extra]]
+    elif demo_primary:
+        for detection in result.detections:
+            x0, y0, x1, y1 = detection.geometry_canvas.bbox_px
+            issues.append({
+                "id": detection.defect_id,
+                "kind": detection.defect_id,
+                "decision": "pending" if detection.defect_id == "fusion" else "confirmed",
+                "length": detection.metrics_mm.length_mm,
+                "width": detection.metrics_mm.width_mm,
+                "box": [x0 / width, y0 / height, (x1 - x0) / width, (y1 - y0) / height],
+                "comment": "",
+            })
     return {
         "id": identifier,
         "imageUrl": "/api/preview/" + identifier + ".png",

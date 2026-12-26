@@ -20,7 +20,7 @@ export const statuses = {
   retake: "Повторный снимок",
 };
 
-const storeKey = "heimdall.demo.v1";
+const storeKey = "heimdall.demo.v2";
 const demoDate = "24.10.2026";
 const issueExamples = [
   {id: "crack", kind: "crack", length: 12.4, width: 0.4, box: [.160, .435, .212, .112]},
@@ -61,6 +61,70 @@ function sample(number, options = {}) {
 export function initialState() {
   const studies = [
     sample("0427"),
+    sample("0437", {
+      fileName: "mock-crack-plate.png",
+      object: "Трубопровод № 3",
+      joint: "15-А",
+      date: "25.10.2026",
+      group: "mock-15a",
+      imageUrl: "./assets/mock-crack-plate.png",
+      imageSize: [640, 640],
+      issues: [
+        {id: "crack", kind: "crack", length: 48.2, width: 0.9, box: [.020, .700, .940, .072], decision: "pending", comment: ""},
+      ],
+    }),
+    sample("0438", {
+      fileName: "mock-spatter-bead.png",
+      object: "Резервуар № 2",
+      joint: "09-Б",
+      date: "25.10.2026",
+      group: "mock-09b",
+      imageUrl: "./assets/mock-spatter-bead.png",
+      imageSize: [640, 640],
+      issues: [
+        {id: "pore", kind: "pore", length: 2.4, width: 2.1, box: [.306, .300, .180, .159], decision: "confirmed", comment: ""},
+        {id: "inclusion", kind: "inclusion", length: 3.8, width: 2.2, box: [.542, .658, .145, .142], decision: "pending", comment: ""},
+      ],
+    }),
+    sample("0439", {
+      fileName: "mock-slag-macro.png",
+      object: "Коллектор № 1",
+      joint: "04-В",
+      date: "24.10.2026",
+      group: "mock-04v",
+      imageUrl: "./assets/mock-slag-macro.png",
+      imageSize: [640, 640],
+      issues: [
+        {id: "crack", kind: "crack", length: 6.4, width: 0.5, box: [.220, .420, .115, .055], decision: "confirmed", comment: ""},
+        {id: "inclusion", kind: "inclusion", length: 2.8, width: 1.9, box: [.400, .410, .072, .050], decision: "confirmed", comment: ""},
+        {id: "fusion", kind: "fusion", length: 9.1, width: 3.2, box: [.595, .365, .115, .080], decision: "pending", comment: ""},
+      ],
+    }),
+    sample("0440", {
+      fileName: "mock-burn-through.png",
+      object: "Трубопровод № 4",
+      joint: "18-А",
+      date: "24.10.2026",
+      group: "mock-18a",
+      imageUrl: "./assets/mock-burn-through.png",
+      imageSize: [640, 640],
+      issues: [
+        {id: "pore", kind: "pore", length: 4.5, width: 3.9, box: [.392, .097, .150, .163], decision: "confirmed", comment: ""},
+        {id: "fusion", kind: "fusion", length: 5.2, width: 4.4, box: [.417, .364, .163, .198], decision: "pending", comment: ""},
+      ],
+    }),
+    sample("0441", {
+      fileName: "mock-slag-plate.png",
+      object: "Блок № 1",
+      joint: "21-Г",
+      date: "23.10.2026",
+      group: "mock-21g",
+      imageUrl: "./assets/mock-slag-plate.png",
+      imageSize: [640, 640],
+      issues: [
+        {id: "inclusion", kind: "inclusion", length: 36.5, width: 7.4, box: [.068, .523, .741, .197], decision: "confirmed", comment: ""},
+      ],
+    }),
     sample("0426", {issues: issues(false)}),
     sample("0428", {activity: "running", quality: "pending"}),
     sample("0429", {joint: "13-А", group: "demo-13a", activity: "queued", quality: "pending"}),
@@ -78,15 +142,16 @@ export function initialState() {
       quality: index % 2 ? "pending" : "passed",
     })),
   ];
-  studies[1].report = makeReport(studies[1], defaultExecutor, demoDate + " · 14:10");
-  studies[4].report = makeReport(studies[4], defaultExecutor, "23.10.2026 · 16:45");
-  return {version: 1, reduceMotion: false, activeId: "0427", studies};
+  studies[5].report = makeReport(studies[5], defaultExecutor, "23.10.2026 · 15:20");
+  studies[6].report = makeReport(studies[6], defaultExecutor, demoDate + " · 14:10");
+  studies[9].report = makeReport(studies[9], defaultExecutor, "23.10.2026 · 16:45");
+  return {version: 2, reduceMotion: false, activeId: "0427", studies};
 }
 
 export function readState() {
   try {
     const state = JSON.parse(localStorage.getItem(storeKey));
-    if (state?.version === 1 && Array.isArray(state.studies) && state.studies.length) {
+    if (state?.version === 2 && Array.isArray(state.studies) && state.studies.length) {
       return state;
     }
   } catch {
