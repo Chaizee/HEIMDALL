@@ -1,5 +1,5 @@
 import {escapeHtml as esc, icon} from "./elements.js";
-import {filmUrl, issueName} from "./model.js";
+import {radiographUrl, issueName} from "./model.js";
 
 const zoomStops = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
 const zoomStopsDescending = [...zoomStops].reverse();
@@ -40,13 +40,16 @@ export function viewer(study, {mode, issue = null, selected = null}) {
   const annotations = mode === "quality" ? [] : issue ? [issue] : study.issues.filter(
     indication => mode === "analysis" || indication.decision !== "rejected",
   );
-  const showIqI = mode !== "review";
+  const showIqI = !study.imageUrl && mode !== "review";
   const focus = issue ? issue.box : null;
+  const [width, height] = study.imageSize ?? [];
+  const imageShape = width && height ? `style="--image-ratio: ${width / height}"` : "";
+  const nativeScale = study.imageUrl ? "Масштаб превью 1:1" : "Исходный масштаб 1:1";
   return `<div class="viewer viewer-${mode}" data-viewer ${interactive ? 'data-interactive="true"' : ""}
       ${focus ? `data-focus-x="${focus[0] + focus[2] / 2}" data-focus-y="${focus[1] + focus[3] / 2}"` : ""}>
     <div class="film-region" ${interactive ? 'tabindex="0" role="region" aria-label="Просмотр радиограммы"' : ""}>
-      <div class="film-world">
-        <img class="film-image" src="${filmUrl}" alt="Демонстрационная радиограмма сварного шва" draggable="false">
+      <div class="film-world ${imageShape ? "film-world-imported" : ""}" ${imageShape}>
+        <img class="film-image" src="${esc(radiographUrl(study))}" alt="${study.imageUrl ? "Загруженная радиограмма" : "Демонстрационная радиограмма сварного шва"}" draggable="false">
         <div class="film-overlays">
           ${showIqI ? sensitivityMarker() : ""}
           ${annotations.map(item => annotation(item, selected ?? issue?.id, mode)).join("")}
@@ -58,7 +61,7 @@ export function viewer(study, {mode, issue = null, selected = null}) {
       <button type="button" class="zoom-value" data-film-tool="reset" title="По размеру окна" aria-label="Масштаб по размеру окна">${mode === "review" ? "200%" : "100%"}</button>
       ${tool("in", "Увеличить", icon("plus"))}
       <span class="toolbar-divider" aria-hidden="true"></span>
-      ${mode === "analysis" ? tool("native", "Исходный масштаб 1:1", icon("fit")) : tool("native", "Исходный масштаб 1:1", "1:1")}
+      ${tool("native", nativeScale, mode === "analysis" ? icon("fit") : "1:1")}
       ${mode !== "review" ? `<details class="film-light">
         <summary class="film-tool tool-plain" title="Яркость и контраст" aria-label="Яркость и контраст">${icon("sun")}</summary>
         <div class="film-popover glass">

@@ -491,6 +491,7 @@ progress::-moz-progress-bar { border-radius: 99rem; background: #252528; }
 .film-image, .film-overlays { position: absolute; inset: 0; width: 100%; height: 100%; }
 .film-image { user-select: none; pointer-events: none; }
 .viewer-review .film-world { width: 100%; }
+.viewer .film-world-imported { width: min(100%, calc(100cqh * var(--image-ratio))); aspect-ratio: var(--image-ratio); }
 .film-overlays { pointer-events: none; }
 .hide-overlays .film-overlays { visibility: hidden; }
 .iqi {
@@ -652,18 +653,13 @@ button.annotation:hover { background: #ffffff15; }
 .decision:has(input:disabled) { cursor: default; }
 .decision:has(input:focus-visible) { outline: 2px solid #386484; }
 .decision input {
-  appearance: none;
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-left: auto;
-  border: 1.5px solid #74747c;
-  border-radius: 50%;
-  background: #fff8;
-  cursor: inherit;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
-.decision input:checked { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 .25rem #fff; }
-.decision input:focus-visible { outline: none; }
+.decision input:not(:checked) + .marker { background: transparent; box-shadow: inset 0 0 0 1.5px #74747c; }
+.decision input:not(:checked) + .marker .icon { visibility: hidden; }
 .comment-field { border-top: 1px solid var(--line); padding: .95rem .15rem 0; }
 .comment-field textarea {
   width: 100%;

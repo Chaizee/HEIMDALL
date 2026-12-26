@@ -1,7 +1,7 @@
 import {escapeHtml as esc, icon, studyRoute} from "./elements.js";
 import {
-  initialState, jobStatus, makeReport, newBatch, persist, profileName, progress, readState,
-  reportReady, sampleFiles, startSeedJob, statusOf,
+  importedStudy, initialState, jobStatus, makeReport, persist, profileName, progress, readState,
+  reportReady, startSeedJob, statusOf,
 } from "./model.js";
 import * as pages from "./pages.js";
 import {exportReport} from "./pdf.js";
@@ -14,8 +14,7 @@ const dialog = document.querySelector("#dialog");
 const registry = "#/studies";
 const initialQuery = () => ({tab: "all", status: "all", text: "", page: 1});
 const initialImport = () => ({
-  files: sampleFiles(),
-  sample: true,
+  files: [],
   fields: {object: "Трубопровод № 3", joint: "12-А", material: "Сталь",
     thickness: 12, profile: profileName, qualityClass: 3},
 });
@@ -29,7 +28,14 @@ let lifecycle = new AbortController();
 let toastTimer = 0;
 let storageWarning = false;
 let navigationNotice = "";
+let demoEnabled = false;
 const selectedIssues = new Map();
+fetch("/api/config").then(response => response.json()).then(config => {
+  demoEnabled = config.demoEnabled;
+  if (activeView === "import" && !importDraft.submitting) {
+    document.querySelector("#import-mode").textContent = pages.importMode(demoEnabled);
+  }
+}).catch(() => {});
 
 function notify(message) {
   clearTimeout(toastTimer);
@@ -138,7 +144,7 @@ function render({animate = false, focus = false} = {}) {
       break;
     case "import":
       importDraft ??= initialImport();
-      workspace.innerHTML = pages.importer(importDraft.files, importDraft.fields);
+      workspace.innerHTML = pages.importer(importDraft, demoEnabled);
       break;
     case "analysis":
       workspace.innerHTML = jobStatus(study) ? pages.loading(study)
@@ -182,7 +188,7 @@ function showDialog(title, body) {
 }
 
 function showSettings() {
-  showDialog("Настройки", `<p class="field-hint">Демонстрационный режим. Снимки и результаты анализа условные.</p>
+  showDialog("Настройки", `<p class="field-hint">Встроенные исследования демонстрационные. ${pages.importMode(demoEnabled)}</p>
     <label class="settings-row"><span>Уменьшить анимации</span><input type="checkbox" id="reduce-motion" ${state.reduceMotion ? "checked" : ""}></label>
     <div class="dialog-actions"><button type="button" class="pill pill-light" data-action="reset-demo">Сбросить демо-данные</button>
     <button type="button" class="pill pill-dark" data-action="close-dialog">Готово</button></div>`);
@@ -219,17 +225,13 @@ function renderFiles(message = "") {
 }
 
 function addFiles(fileList) {
-  if (!importDraft || !fileList.length) return;
+  if (!importDraft || importDraft.submitting || !fileList.length) return;
   const accepted = Array.from(fileList).filter(file => /\.(tiff?|dcm|diconde|png|jpe?g)$/i.test(file.name));
-  if (accepted.length && importDraft.sample) {
-    importDraft.files = [];
-    importDraft.sample = false;
-  }
   const known = new Set(importDraft.files.map(file => file.key));
   for (const file of accepted) {
     const key = [file.name, file.size, file.lastModified].join(":");
     if (known.has(key)) continue;
-    importDraft.files.push({name: file.name, key});
+    importDraft.files.push({name: file.name, key, file});
     known.add(key);
   }
   renderFiles(accepted.length < fileList.length ? "Поддерживаются TIFF, DICOM, PNG и JPEG." : "");
@@ -247,7 +249,7 @@ const actions = {
   settings: showSettings,
   "close-dialog": () => dialog.close(),
   "reset-demo": () => confirmDialog("Сбросить демо-данные?",
-    "Все внесённые в демо решения, импортированные снимки и сохранённые заключения будут удалены.",
+    "Список исследований, внесённые решения и заключения будут сброшены.",
     "Сбросить", "confirm-reset"),
   "confirm-reset": () => {
     state = initialState();
@@ -303,7 +305,7 @@ const actions = {
     notify("Повторный снимок запрошен");
   },
   "confirm-quality": () => {
-    if (!current || current.study.report) return;
+    if (!current || current.study.report || current.study.demoFixture === false && current.study.qa.status === "FAIL") return;
     current.study.quality = "passed";
     saveState();
     go(studyRoute(current.study), "Качество снимка подтверждено");
@@ -405,8 +407,8 @@ workspace.addEventListener("drop", event => {
   addFiles(event.dataTransfer.files);
 });
 
-function submitImport(form) {
-  if (!importDraft.files.length) return;
+async function submitImport(form) {
+  if (importDraft.submitting || !importDraft.files.length) return;
   const fields = readImport(form);
   for (const key of ["object", "joint", "material"]) {
     if (fields[key]) continue;
@@ -414,11 +416,50 @@ function submitImport(form) {
     form.reportValidity();
     return;
   }
-  const batch = newBatch(importDraft.files, fields);
-  state.studies.unshift(...batch);
-  importDraft = null;
-  saveState();
-  go(studyRoute(batch[0]));
+  const draft = importDraft;
+  draft.submitting = true;
+  const group = crypto.randomUUID();
+  const batch = [];
+  const failures = [];
+  const pending = draft.files.slice();
+  render();
+  for (const [index, item] of pending.entries()) {
+    draft.message = `Обработка снимка ${index + 1} из ${pending.length} · ${item.name}`;
+    if (activeView === "import" && importDraft === draft) {
+      const note = document.querySelector("#file-message");
+      note.textContent = draft.message;
+      note.hidden = false;
+    }
+    try {
+      const params = new URLSearchParams({...fields, name: item.name});
+      const response = await fetch("/api/analyze?" + params, {
+        method: "POST",
+        headers: {"Content-Type": "application/octet-stream"},
+        body: item.file,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      batch.push(importedStudy(item.name, fields, group, result));
+      draft.files = draft.files.filter(file => file !== item);
+    } catch (error) {
+      failures.push(item.name + " · " + (error instanceof SyntaxError || error instanceof TypeError
+        ? "Не удалось связаться с локальным обработчиком." : error.message));
+    }
+  }
+  draft.message = failures.join(" — ");
+  draft.submitting = false;
+  if (batch.length) {
+    state.studies.unshift(...batch);
+    saveState();
+  }
+  if (importDraft !== draft) return;
+  if (!draft.files.length) importDraft = null;
+  if (activeView === "import") {
+    if (batch.length) go(studyRoute(batch[0]), draft.message);
+    else render();
+  } else if (activeView === "library" && batch.length) {
+    updateRegistry();
+  }
 }
 
 function readMeasurement(value) {

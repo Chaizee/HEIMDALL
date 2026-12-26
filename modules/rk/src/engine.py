@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Protocol
 
 from heimdall_core.normative import NormativeRulesEngine
 from heimdall_core.profiles import EnterpriseProfile
 from heimdall_core.schemas import (
     CalibrationInfo,
+    DetectionItem,
     HeimdallAnalysisResult,
     NDTMethod,
     QAGateResult,
@@ -19,7 +20,19 @@ from heimdall_core.schemas import (
 from heimdall_core.triage import TriageEngine
 from modules.rk.src.detector import RKDetector
 from modules.rk.src.image_qa import evaluate_rk_quality_gate
-from modules.rk.src.preprocessor import generate_tiles, load_radiograph, normalize_to_three_window_pseudo_rgb
+from modules.rk.src.preprocessor import (
+    RadiographAsset,
+    TilePatch,
+    generate_tiles,
+    load_radiograph,
+    normalize_to_three_window_pseudo_rgb,
+)
+
+
+class TileDetector(Protocol):
+    def predict_tiles(
+        self, tiles: list[TilePatch], scale_px_per_mm: float | None = None,
+    ) -> list[DetectionItem]: ...
 
 
 class RKEngine:
@@ -27,8 +40,10 @@ class RKEngine:
 
     method = NDTMethod.RK
 
-    def __init__(self, weights_path: str | Path | None = None) -> None:
-        self.detector = RKDetector(weights_path=weights_path)
+    def __init__(
+        self, weights_path: str | Path | None = None, *, detector: TileDetector | None = None,
+    ) -> None:
+        self.detector = detector if detector is not None else RKDetector(weights_path=weights_path)
         self.normative = NormativeRulesEngine()
         self.triage = TriageEngine()
 
@@ -51,7 +66,19 @@ class RKEngine:
         if progress_cb:
             progress_cb(15, "Загрузка 16-бит/8-бит радиограммы")
         asset = load_radiograph(asset_path)
+        return self.analyze_asset(asset, Path(asset_path).name, context, profile, study_id, progress_cb)
 
+    def analyze_asset(
+        self,
+        asset: RadiographAsset,
+        image_id: str,
+        context: WeldContext,
+        profile: EnterpriseProfile,
+        study_id: str,
+        progress_cb: Callable[[int, str], None] | None = None,
+        *,
+        demonstration: bool = False,
+    ) -> HeimdallAnalysisResult:
         if progress_cb:
             progress_cb(30, "Аудит качества ГОСТ ISO 17636-2")
         qa = evaluate_rk_quality_gate(
@@ -71,12 +98,12 @@ class RKEngine:
             warnings=[] if asset.bit_depth >= 12 else ["Исходник 8-бит: тонкий радиационный контраст может быть снижен"],
         )
 
-        if qa.status == QAGateStatus.FAIL:
+        if qa.status == QAGateStatus.FAIL and not demonstration:
             from heimdall_core.schemas import NormativeEvaluation
 
             return HeimdallAnalysisResult(
                 study_id=study_id,
-                scan_or_image_id=Path(asset_path).name,
+                scan_or_image_id=image_id,
                 method=NDTMethod.RK,
                 context=context,
                 qa_gate=qa,
@@ -106,12 +133,16 @@ class RKEngine:
 
         return HeimdallAnalysisResult(
             study_id=study_id,
-            scan_or_image_id=Path(asset_path).name,
+            scan_or_image_id=image_id,
             method=NDTMethod.RK,
             context=context,
             qa_gate=qa,
             calibration=cal,
             detections=detections,
             normative_evaluation=norm,
-            method_specific={"target_class": profile.rk.qa_gate.get("target_class", "Class_B"), "tiles_count": len(tiles)},
+            method_specific={
+                "target_class": profile.rk.qa_gate.get("target_class", "Class_B"),
+                "tiles_count": len(tiles),
+                **({"demonstration": True} if demonstration else {}),
+            },
         )

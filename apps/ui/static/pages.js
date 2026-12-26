@@ -1,7 +1,7 @@
 import {escapeHtml as esc, icon, marker, roundIcon, studyRoute} from "./elements.js";
 import {
-  amountLabel, decisionLabel, defaultExecutor, filmUrl, formatMM, issueAssessment, issueName,
-  kinds, pendingCount, profileName, progress, reportReady, statusOf, statuses, verdict,
+  amountLabel, decisionLabel, defaultExecutor, demoNotice, formatMM, issueAssessment, issueName,
+  kinds, pendingCount, profileName, progress, radiographUrl, reportReady, statusOf, statuses, verdict,
 } from "./model.js";
 import {viewer} from "./viewer.js";
 
@@ -31,6 +31,10 @@ function shotContext(study) {
 
 function profileDescription(study) {
   return "ГОСТ 23055-78 · Класс " + study.qualityClass;
+}
+
+function analysisNotice(study) {
+  return study.demoFixture === false ? "Модель РК не подключена" : demoNotice;
 }
 
 function link(label, url, type = "dark", glyph = "arrow", extra = "") {
@@ -102,7 +106,7 @@ function registryRow(study) {
       : link(status === "saved" ? "Заключение" : "Открыть", url, "dark", "arrow", "row-action");
   return `<tr class="${study.id === "0427" ? "is-featured" : ""}">
     <td><a class="study-shot" href="${url}" title="${esc(study.fileName)}">
-      <img class="thumbnail variant-${study.number.charCodeAt(study.number.length - 1) % 3 || 0}" src="${filmUrl}" alt="">
+      <img class="thumbnail ${study.imageUrl ? "" : "variant-" + (study.number.charCodeAt(study.number.length - 1) % 3 || 0)}" src="${esc(radiographUrl(study))}" alt="">
       <strong>${esc(study.number)}</strong>
     </a></td>
     <td class="study-object">${esc(study.object)} · Стык ${esc(study.joint)}</td>
@@ -159,28 +163,35 @@ function importField(label, key, value, type = "text", attrs = "") {
   </label>`;
 }
 
-export function importer(items, fields) {
+export function importMode(demoEnabled) {
+  return demoEnabled
+    ? "Деморежим. Разметка доступна для подготовленного снимка. Не для производственного контроля."
+    : "Модель РК не подключена. Доступны загрузка и проверка качества снимка.";
+}
+
+export function importer({files: items, fields, submitting, message}, demoEnabled) {
   return `${heading({title: "Добавить снимки", back: registry, backLabel: "Исследования"})}
     <form id="import-form">
       <div class="import-grid">
         <section class="glass import-files" aria-label="Файлы исследования">
           <h2 id="file-count">${countFiles(items.length)}</h2>
-          <div class="dropzone" id="dropzone">
+          <div class="dropzone" id="dropzone" ${submitting ? "inert" : ""}>
             ${icon("upload")}
             <p>Перетащите снимки сюда</p>
             ${action("Выбрать файлы", "choose-files", {type: "light", glyph: ""})}
             <input id="file-input" type="file" hidden multiple accept=".tif,.tiff,.dcm,.diconde,.png,.jpg,.jpeg">
           </div>
-          <ul class="file-list" id="file-list">${importFiles(items)}</ul>
-          <p class="form-message" id="file-message" role="status" hidden></p>
+          <ul class="file-list" id="file-list" ${submitting ? "inert" : ""}>${importFiles(items)}</ul>
+          <p class="form-message" id="file-message" role="status" ${message ? "" : "hidden"}>${esc(message)}</p>
+          <p class="field-hint" id="import-mode">${importMode(demoEnabled)}</p>
         </section>
-        <section class="glass import-fields" aria-label="Параметры контроля">
+        <section class="glass import-fields" aria-label="Параметры контроля" ${submitting ? "inert" : ""}>
           ${importField("Объект", "object", fields.object, "text", 'required maxlength="80"')}
           ${importField("Номер стыка", "joint", fields.joint, "text", 'required maxlength="30"')}
           ${importField("Материал", "material", fields.material, "text", 'required maxlength="40"')}
           ${importField("Толщина, мм", "thickness", fields.thickness, "number", 'required min="0.01" step="0.01"')}
           <label class="import-field"><span>Критерии оценки</span>
-            <span class="select-field"><select name="profile"><option${fields.profile === profileName ? " selected" : ""}>${profileName}</option><option${fields.profile === "Базовый профиль РК" ? " selected" : ""}>Базовый профиль РК</option></select>${icon("down")}</span>
+            <span class="select-field"><select name="profile"><option>${profileName}</option></select>${icon("down")}</span>
           </label>
           <label class="import-field"><span>Класс качества</span>
             <span class="select-field"><select name="qualityClass">${[1, 2, 3, 4, 5, 6, 7].map(number => `<option ${number === Number(fields.qualityClass) ? "selected" : ""}>${number}</option>`).join("")}</select>${icon("down")}</span>
@@ -188,7 +199,7 @@ export function importer(items, fields) {
         </section>
       </div>
       <div class="import-actions">
-        ${action("Отмена", "cancel-import", {type: "light", glyph: ""})}${submit("Начать анализ", !items.length, 'id="start-analysis"')}
+        ${action("Отмена", "cancel-import", {type: "light", glyph: "", disabled: submitting})}${submit(submitting ? "Обработка…" : "Начать анализ", submitting || !items.length, 'id="start-analysis"')}
       </div>
     </form>`;
 }
@@ -198,7 +209,7 @@ function filmstrip(group, study) {
     <span class="strip-title">${amountLabel(group.length, "снимок", "снимка", "снимков")}</span>
     <div class="strip-shots">
       ${group.map((shot, index) => `<a class="strip-shot ${shot.id === study.id ? "is-current" : ""}" href="${studyRoute(shot)}" ${shot.id === study.id ? 'aria-current="page"' : ""} title="Снимок ${esc(shot.number)}">
-        <img class="variant-${index % 3}" src="${filmUrl}" alt=""><span>${esc(shot.number)}</span>
+        <img class="${shot.imageUrl ? "" : "variant-" + index % 3}" src="${esc(radiographUrl(shot))}" alt=""><span>${esc(shot.number)}</span>
       </a>`).join("")}
     </div>
   </div>`;
@@ -231,12 +242,14 @@ export function analysis(study, group, selected) {
   const grade = verdict(study);
   const pending = pendingCount(study);
   const ready = reportReady(study);
+  const qaFailed = study.demoFixture === false && study.qa?.status === "FAIL";
   const checkAction = study.quality === "passed"
     ? action(study.report ? "Открыть участок" : "Проверить участок", "review-issue", {
       disabled: !issue, attrs: `data-review-primary data-issue="${esc(issue?.id)}"`,
     }) : link("Проверить качество", studyRoute(study, "quality"));
   let waitReason = "";
-  if (study.quality === "retake") waitReason = "Запрошен повторный снимок";
+  if (study.demoFixture === false) waitReason = "Для заключения нужны результаты модели.";
+  else if (study.quality === "retake") waitReason = "Запрошен повторный снимок";
   else if (study.quality !== "passed") waitReason = "Сначала подтвердите качество снимка";
   else if (pending) waitReason = "Осталось проверить " + amountLabel(pending, "участок", "участка", "участков");
   return `${heading({title: "Стык " + study.joint, subtitle: "Снимок " + study.number + " · РК", back: registry, backLabel: "Исследования"})}
@@ -250,13 +263,14 @@ export function analysis(study, group, selected) {
           <p>${study.report ? "Итоговая оценка" : "Предварительная оценка"}</p>
           <h2 class="grade ${grade === "Не годен" ? "grade-fail" : ""}">${grade}</h2>
           <p title="${esc(study.profile)}">${profileDescription(study)}</p>
+          <p class="field-hint">${analysisNotice(study)}</p>
         </div>
         <div class="issue-header"><h3>Показания</h3><span>${study.issues.length}</span></div>
         <div class="issue-list" aria-label="Показания на снимке">${issueRows(study, issue)}</div>
-        <div class="inspection-card" id="inspection-card">${issuePreview(issue)}</div>
+        <div class="inspection-card" id="inspection-card">${study.demoFixture === false ? "Автоматическая детекция не выполнялась." : issuePreview(issue)}</div>
         <div class="quality-summary">
-          ${marker(study.quality === "passed" ? "check" : study.quality === "retake" ? "reject" : "neutral")}
-          <div><strong>${qualityStatus[study.quality]}</strong><a href="${studyRoute(study, "quality")}">Подробнее</a></div>
+          ${marker(study.quality === "passed" ? "check" : study.quality === "retake" || qaFailed ? "reject" : "neutral")}
+          <div><strong>${qaFailed && study.quality !== "retake" ? "Снимок не прошёл входной аудит" : qualityStatus[study.quality]}</strong><a href="${studyRoute(study, "quality")}">Подробнее</a></div>
         </div>
         <div class="panel-actions">
           ${checkAction}
@@ -272,7 +286,7 @@ export function loading(study) {
   const job = statusOf(study);
   return `${heading({title: "Стык " + study.joint, subtitle: "Снимок " + study.number + " · РК", back: registry, backLabel: "Исследования"})}
     <div class="glass job-panel">
-      <img src="${filmUrl}" alt="">
+      <img src="${esc(radiographUrl(study))}" alt="">
       <div>
         <h2 id="job-status">${job === "queued" ? "Снимок в очереди" : "Анализ снимка"}</h2>
         <p>${esc(study.fileName)}</p>
@@ -286,7 +300,13 @@ export function loading(study) {
 export function quality(study) {
   const passed = study.quality === "passed";
   const retake = study.quality === "retake";
-  const rows = [
+  const blocked = study.demoFixture === false && study.qa?.status === "FAIL";
+  const labels = {BIT_DEPTH: "Разрядность", SNR_NORMALIZED: "Отношение сигнал/шум", IQI_SENSITIVITY: "Чувствительность по эталону"};
+  const rows = study.qa ? study.qa.checks.map(check => [
+    labels[check.code] ?? check.code,
+    [check.value, check.detail].filter(value => value != null && value !== "").join(" · "),
+    check.status === "PASS",
+  ]) : [
     ["Чувствительность по эталону", passed ? "Подтверждена инженером" : "Требует подтверждения", passed],
     ["Маркировка снимка", study.joint, true],
     ["Область контроля", "Доступна полностью", true],
@@ -297,12 +317,13 @@ export function quality(study) {
       ${viewer(study, {mode: "quality"})}
       <section class="glass quality-panel">
         <div class="quality-verdict">${marker(passed ? "check" : retake ? "reject" : "neutral", "marker-large")}
-          <h2>${passed ? "Снимок пригоден для оценки" : retake ? "Запрошен повторный снимок" : "Проверьте качество снимка"}</h2>
+          <h2>${retake ? "Запрошен повторный снимок" : blocked ? "Снимок не прошёл входной аудит" : passed ? "Снимок пригоден для оценки" : "Проверьте качество снимка"}</h2>
         </div>
+        <p class="field-hint">${study.demoFixture === true ? "В деморежиме подтверждение качества имитируется. Ниже фактические показатели входного аудита." : analysisNotice(study)}</p>
         <dl class="quality-checks">${rows.map(([label, value, valid]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd>${marker(valid ? "check" : "neutral")}</div>`).join("")}</dl>
         <div class="panel-actions">
           ${!study.report && !retake ? action("Запросить повторный снимок", "request-retake", {type: "light", glyph: ""}) : ""}
-          ${passed || study.report ? link("Готово", studyRoute(study)) : action("Подтвердить качество", "confirm-quality")}
+          ${passed || study.report || blocked ? link("Готово", studyRoute(study)) : action("Подтвердить качество", "confirm-quality")}
         </div>
       </section>
     </div>`;
@@ -318,6 +339,7 @@ export function review(study, issue) {
         <div class="review-heading">
           <h2>${esc(issue.decision === "pending" && issue.kind === "fusion" ? "Возможный непровар" : kinds[issue.kind])}</h2>
           <p>${readonly ? "Заключение сохранено" : issue.decision === "pending" ? "Нужно решение инженера" : decisionLabel(issue)}</p>
+          <p class="field-hint">${demoNotice}</p>
         </div>
         <fieldset class="review-fields" ${readonly ? "disabled" : ""}>
           <label class="field-label"><span>Тип показания</span>
@@ -331,7 +353,7 @@ export function review(study, issue) {
           <fieldset class="review-decisions">
             <legend>Решение</legend>
             ${[["confirmed", "Дефект подтверждён", "check"], ["rejected", "Это не дефект", "reject"]].map(([value, label, mark]) =>
-              `<label class="decision">${marker(mark)}<span>${label}</span><input type="radio" name="decision" value="${value}" required ${value === decision ? "checked" : ""}></label>`,
+              `<label class="decision"><input type="radio" name="decision" value="${value}" required ${value === decision ? "checked" : ""}>${marker(mark)}<span>${label}</span></label>`,
             ).join("")}
           </fieldset>
           <label class="field-label comment-field"><span>Комментарий</span>
@@ -366,6 +388,7 @@ export function preview(study) {
         <div class="document-meta">
           <span>${esc(study.object)}</span><span>Стык ${esc(study.joint)}</span><span>${study.date}</span>
         </div>
+        <p class="field-hint">${demoNotice}</p>
         ${viewer(shown, {mode: "report"})}
         <div class="report-table-wrap">${reportTable(shown.issues)}</div>
       </section>
@@ -397,6 +420,7 @@ export function saved(study, queue) {
         <div class="verdict-block"><p>Итоговая оценка</p>
           <h2 class="grade ${report.verdict === "Не годен" ? "grade-fail" : ""}">${report.verdict}</h2>
           <p>${esc(study.object)} · Стык ${esc(study.joint)}</p>
+          <p class="field-hint">${demoNotice}</p>
         </div>
       </section>
       <section class="glass saved-panel">

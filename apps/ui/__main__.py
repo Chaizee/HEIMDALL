@@ -5,15 +5,22 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import json
 import logging
 import os
+import re
 import sys
 import threading
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, ClassVar
+from urllib.parse import parse_qs, urlsplit
+
+from heimdall_core.schemas import WeldContext
+
+from .radiograph import MAX_UPLOAD, analyze_upload
 
 STATIC_DIR = Path(__file__).with_name("static")
 LOG = logging.getLogger("heimdall.ui")
@@ -24,10 +31,95 @@ class StaticHandler(SimpleHTTPRequestHandler):
         **SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript",
     }
 
-    def __init__(self, *args: Any, desktop: bool = False, **kwargs: Any) -> None:
+    def __init__(
+        self, *args: Any, desktop: bool = False, demo_enabled: bool = False,
+        previews: Path, **kwargs: Any,
+    ) -> None:
         # pywebview uses eval to return native dialog results to the page.
         self._script_sources = "'self' 'unsafe-eval'" if desktop else "'self'"
+        self._demo_enabled = demo_enabled
+        self._previews = previews
         super().__init__(*args, **kwargs)
+
+    def _json(self, data: dict[str, Any], status: int = 200) -> None:
+        contents = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(contents)))
+        self.end_headers()
+        self.wfile.write(contents)
+
+    def do_GET(self) -> None:
+        path = urlsplit(self.path).path
+        if path == "/api/config":
+            self._json({"demoEnabled": self._demo_enabled})
+            return
+        if path.startswith("/api/preview/"):
+            filename = path.rsplit("/", 1)[-1]
+            if not re.fullmatch(r"[a-f0-9]{32}\.png", filename):
+                self.send_error(404)
+                return
+            try:
+                contents = (self._previews / filename).read_bytes()
+            except FileNotFoundError:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(contents)))
+            self.end_headers()
+            self.wfile.write(contents)
+            return
+        super().do_GET()
+
+    def do_POST(self) -> None:
+        target = urlsplit(self.path)
+        if target.path != "/api/analyze":
+            self.send_error(404)
+            return
+        host = f"127.0.0.1:{self.server.server_port}"
+        if self.headers.get("Host") != host or self.headers.get("Origin") not in (None, f"http://{host}"):
+            self._json({"error": "Загрузка доступна только из локального окна HEIMDALL."}, 403)
+            return
+        if self.headers.get("Content-Type") != "application/octet-stream":
+            self.send_error(415)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            size = 0
+        if not 0 < size <= MAX_UPLOAD:
+            self._json({"error": "Выберите непустой снимок размером до 32 МБ."}, 413)
+            return
+        params = dict(parse_qs(target.query))
+        try:
+            filename = PureWindowsPath(params["name"][0]).name
+            context = WeldContext(
+                object_name=params["object"][0],
+                joint_number=params["joint"][0],
+                material=params["material"][0],
+                wall_thickness_t_mm=params["thickness"][0],
+                target_quality_class=params["qualityClass"][0],
+            )
+        except (KeyError, ValueError):
+            self._json({"error": "Проверьте параметры исследования."}, 422)
+            return
+        try:
+            self.connection.settimeout(30)
+            contents = self.rfile.read(size)
+            if len(contents) != size:
+                raise ValueError("Загрузка снимка прервалась.")
+            result = analyze_upload(
+                contents, filename, context, self._previews, demo_enabled=self._demo_enabled,
+            )
+        except ValueError as exc:
+            self._json({"error": str(exc)}, 422)
+            return
+        except Exception:
+            LOG.exception("Local radiograph analysis failed")
+            self._json({"error": "Не удалось обработать снимок. Повторите попытку."}, 500)
+            return
+        self._json(result)
 
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-cache")
@@ -102,6 +194,7 @@ def main() -> None:
     mode.add_argument("--browser", action="store_true", help="открыть в системном браузере")
     mode.add_argument("--no-browser", action="store_true", help="запустить только локальный сервер")
     parser.add_argument("--port", type=int, default=8765, help="порт на 127.0.0.1, 0 — свободный")
+    parser.add_argument("--demo-analysis", action="store_true", help="включить разметку демоснимка")
     args = parser.parse_args()
 
     webview = None
@@ -114,7 +207,10 @@ def main() -> None:
     try:
         server = ThreadingHTTPServer(
             ("127.0.0.1", args.port),
-            partial(StaticHandler, directory=STATIC_DIR, desktop=webview is not None),
+            partial(
+                StaticHandler, directory=STATIC_DIR, desktop=webview is not None,
+                demo_enabled=args.demo_analysis, previews=desktop_storage() / "radiograph-previews",
+            ),
         )
     except (OSError, OverflowError) as exc:
         parser.error(f"Не удалось открыть порт {args.port}. Укажите другой через --port. {exc}")

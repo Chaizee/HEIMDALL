@@ -30,13 +30,19 @@ class TilePatch:
     tensor: np.ndarray
 
 
-def load_radiograph(path: str | Path) -> RadiographAsset:
+def load_radiograph(path: str | Path, *, max_pixels: int | None = None) -> RadiographAsset:
     """Загружает DICONDE/DICOM, 16-бит TIFF/PNG или 8-бит изображение без потери разрядности."""
     p = Path(path)
     if p.suffix.lower() in {".dcm", ".diconde"}:
         import pydicom  # type: ignore
 
         ds = pydicom.dcmread(str(p))
+        if max_pixels is not None and (
+            int(ds.Rows) * int(ds.Columns) > max_pixels
+            or int(getattr(ds, "NumberOfFrames", 1) or 1) != 1
+            or int(getattr(ds, "SamplesPerPixel", 1)) not in (1, 3)
+        ):
+            raise ValueError("Unsupported radiograph dimensions")
         arr = ds.pixel_array
         bits = int(getattr(ds, "BitsStored", 16 if arr.dtype == np.uint16 else 8))
         spacing = getattr(ds, "ImagerPixelSpacing", None) or getattr(ds, "PixelSpacing", None)
@@ -44,6 +50,10 @@ def load_radiograph(path: str | Path) -> RadiographAsset:
         return RadiographAsset(array=arr, bit_depth=bits, pixel_spacing_mm=px_mm)
 
     with Image.open(p) as img:
+        if max_pixels is not None and img.width * img.height > max_pixels:
+            raise ValueError("Unsupported radiograph dimensions")
+        if img.mode in {"1", "P", "PA", "CMYK"}:
+            img = img.convert("RGB")
         arr = np.asarray(img)
         if arr.dtype == np.uint16 or img.mode in {"I;16", "I;16L", "I;16B", "I"}:
             bit_depth = 16

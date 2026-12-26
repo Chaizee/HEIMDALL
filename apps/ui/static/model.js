@@ -1,4 +1,6 @@
 export const filmUrl = "./assets/demo-radiograph.png";
+export const radiographUrl = study => study.imageUrl ?? filmUrl;
+export const demoNotice = "Демонстрационные результаты · не для производственного контроля";
 export const profileName = "Профиль предприятия";
 export const defaultExecutor = "Инженер контроля";
 
@@ -102,10 +104,6 @@ export function persist(state) {
   }
 }
 
-export function sampleFiles() {
-  return ["0427.tif", "0426.tif", "0428.tif"].map(name => ({key: name, name}));
-}
-
 export function dateText(date = new Date()) {
   return new Intl.DateTimeFormat("ru-RU").format(date);
 }
@@ -115,21 +113,15 @@ export function timestamp(date = new Date()) {
   return dateText(date) + " · " + time;
 }
 
-export function newBatch(files, fields, start = Date.now()) {
-  const group = crypto.randomUUID();
-  return files.map((file, index) => {
-    const id = crypto.randomUUID();
-    const extensionStart = file.name.lastIndexOf(".");
-    const number = file.name.slice(0, extensionStart < 1 ? undefined : extensionStart);
-    return sample(number, {
-      ...fields,
-      id,
-      fileName: file.name,
-      date: dateText(new Date(start)),
-      quality: "pending",
-      group,
-      job: {starts: start + index * 600, ends: start + 1750 + index * 600, from: 0},
-    });
+export function importedStudy(filename, fields, group, analysis) {
+  const number = filename.replace(/\.[^.]+$/, "");
+  return sample(number, {
+    ...fields,
+    ...analysis,
+    fileName: filename,
+    date: dateText(),
+    quality: "pending",
+    group,
   });
 }
 
@@ -159,7 +151,7 @@ export function pendingCount(study) {
 }
 
 export function reportReady(study) {
-  return !jobStatus(study) && study.quality === "passed" && pendingCount(study) === 0;
+  return study.demoFixture !== false && !jobStatus(study) && study.quality === "passed" && pendingCount(study) === 0;
 }
 
 export function statusOf(study) {
@@ -195,6 +187,7 @@ export function decisionLabel(issue) {
 
 export function verdict(study) {
   if (study.report) return study.report.verdict;
+  if (study.demoFixture === false) return "Оценка недоступна";
   return study.issues.some(issue => issueAssessment(issue) === "Не допускается")
     ? "Не годен" : pendingCount(study) || study.quality !== "passed" ? "Требует проверки" : "Годен";
 }

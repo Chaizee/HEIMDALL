@@ -1,11 +1,11 @@
-import {decisionLabel, filmUrl, issueAssessment, issueName} from "./model.js";
+import {decisionLabel, issueAssessment, issueName, radiographUrl} from "./model.js";
 
-function loadFilm() {
+function loadFilm(study) {
   const image = new Image();
   return new Promise((resolve, reject) => {
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error("Не удалось загрузить радиограмму."));
-    image.src = filmUrl;
+    image.src = radiographUrl(study);
   });
 }
 
@@ -24,7 +24,7 @@ function write(ctx, value, x, y, size, {bold = false, color = "#171719", maxWidt
 }
 
 async function reportImage(study) {
-  const film = await loadFilm();
+  const film = await loadFilm(study);
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1528;
@@ -34,7 +34,7 @@ async function reportImage(study) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   write(ctx, "HEIMDALL", 72, 96, 27, {bold: true});
-  write(ctx, "Демонстрационные данные", 72, 139, 21, {color: "#64646d"});
+  write(ctx, "Демонстрационные данные · не для производственного контроля", 72, 139, 21, {color: "#64646d"});
   line(ctx, 72, 173, 1008);
   write(ctx, "Заключение № " + study.number, 72, 251, 54, {bold: true});
   write(ctx, study.object + " · Стык " + study.joint, 72, 309, 31);
@@ -42,20 +42,22 @@ async function reportImage(study) {
   write(ctx, report.verdict, 72, 426, 45, {bold: true, color: report.verdict === "Не годен" ? "#852e42" : "#18764b"});
 
   const picture = {x: 72, y: 474, width: 936, height: 450};
-  const scale = picture.width / film.naturalWidth;
+  const scale = Math.min(picture.width / film.naturalWidth, picture.height / film.naturalHeight);
+  const filmWidth = film.naturalWidth * scale;
   const filmHeight = film.naturalHeight * scale;
+  const left = picture.x + (picture.width - filmWidth) / 2;
   const top = picture.y + (picture.height - filmHeight) / 2;
   ctx.save();
   ctx.beginPath();
   ctx.rect(picture.x, picture.y, picture.width, picture.height);
   ctx.clip();
-  ctx.drawImage(film, picture.x, top, picture.width, filmHeight);
+  ctx.drawImage(film, left, top, filmWidth, filmHeight);
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 2;
   for (const issue of report.issues.filter(item => item.decision === "confirmed")) {
     const [x, y, width, height] = issue.box;
-    ctx.strokeRect(picture.x + x * picture.width, top + y * filmHeight,
-      width * picture.width, height * filmHeight);
+    ctx.strokeRect(left + x * filmWidth, top + y * filmHeight,
+      width * filmWidth, height * filmHeight);
   }
   ctx.restore();
 
